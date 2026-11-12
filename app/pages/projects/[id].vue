@@ -7,7 +7,10 @@
           Project summary and details details
         </p>
       </div>
-      <AppButton icon="lucide:undo" to="/projects">Return</AppButton>
+      <div class="flex flex-row gap-2">
+        <AppButton icon="lucide:plus" @click="openCreateTaskPopup">New Task</AppButton>
+        <AppButton icon="lucide:undo" to="/projects">Return</AppButton>
+      </div>
     </AppCard>
 
     <AppCard v-if="isLoading" :level="1" class="mt-8 flex flex-col items-center">
@@ -23,7 +26,28 @@
       </AppTable>
     </AppCard>
 
-    <TaskModal :open="taskPopup" :task="selectedtask" @close="taskPopup = false" @save="fetchData"/>
+    <TaskModal
+      :open="taskPopup"
+      :task="selectedtask"
+      :project-id="route.params.id"
+      :next-position="nextPosition"
+      @close="taskPopup = false"
+      @save="fetchData"
+    />
+
+    <AppModal
+      :open="deletePopup"
+      title="Delete this task?"
+      @close="deletePopup = false"
+    >
+      <template #subtitle>
+        This will permanently remove {{ selectedtask?.name }}. This can't be undone.
+      </template>
+      <template #footer>
+        <AppButton variant="ghost" @click="deletePopup = false">Cancel</AppButton>
+        <AppButton variant="danger" @click="deleteTask" :loading="loadingDelete">Delete task</AppButton>
+      </template>
+    </AppModal>
   </div>
 </template>
 <script setup>
@@ -44,6 +68,12 @@ const tasks = ref([])
 
 const selectedtask = ref(null);
 const taskPopup = ref(false);
+const deletePopup = ref(false);
+
+// New tasks are appended after the highest existing position
+const nextPosition = computed(() =>
+  tasks.value.reduce((max, task) => Math.max(max, Number(task.position) || 0), 0) + 1
+);
 
 
 const columns = [
@@ -76,7 +106,20 @@ const openTaskPopup = (task) => {
   taskPopup.value = true;
 }
 
-const openDeleteTaskPopup = (task) => {
-  showError("Feature Not Implemented Yet")
+const openCreateTaskPopup = () => {
+  selectedtask.value = null;
+  taskPopup.value = true;
 }
+
+const openDeleteTaskPopup = (task) => {
+  selectedtask.value = task;
+  deletePopup.value = true;
+}
+
+const deleteTask = useErrorWrapper(async () => {
+  const response = await useApi("DELETE", `/tasks/${selectedtask.value.id}`)
+  tasks.value = tasks.value.filter((task) => task.id != (response?.data?.id ?? selectedtask.value.id))
+  showSuccess("Task deleted!")
+  deletePopup.value = false;
+}, loadingDelete)
 </script>
