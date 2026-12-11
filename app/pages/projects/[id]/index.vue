@@ -9,6 +9,7 @@
       </div>
       <div class="flex flex-row gap-2">
         <AppButton icon="lucide:plus" @click="openCreateTaskPopup">New Task</AppButton>
+        <AppButton icon="lucide:settings" variant="ghost" :to="`/projects/${route.params.id}/settings`">Settings</AppButton>
         <AppButton icon="lucide:undo" to="/projects">Return</AppButton>
       </div>
     </AppCard>
