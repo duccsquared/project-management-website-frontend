@@ -55,8 +55,10 @@ import { onMounted } from 'vue';
 import { useErrorWrapper } from '~/composables/useErrorWrapper';
 import { useApi } from '~/composables/useApi';
 import useNotification from '~/composables/useNotification'
+import { useFormatDate } from '~/composables/useFormatDate';
 import { includes } from 'zod';
 const { showSuccess, showError } = useNotification();
+const { formatDate } = useFormatDate();
 const route = useRoute()
 
 const isLoading = ref(false);
@@ -82,7 +84,7 @@ const columns = [
   {key: "status", label: "Status"},
   {key: "priority", label: "Priority"},
   {key: "assignedTo", label: "Assigned To"},
-  {key: "dueDate", label: "Due Date"},
+  {key: "dueDate", label: "Due Date", format: (date) => formatDate(date,'DD-MM-YYYY')},
   {key: "actions", label: "Actions"}
 ]
 
