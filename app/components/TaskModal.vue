@@ -120,10 +120,7 @@ const saveTask = useErrorWrapper(async () => {
   }
 
   const payload = {
-    name: editedTask.value.name,
-    description: editedTask.value.description,
-    status: editedTask.value.status,
-    priority: editedTask.value.priority,
+    ...editedTask.value,
     dueDate: editedTask.value.dueDate ? formatDate(editedTask.value.dueDate, 'iso') : null,
   }
 
