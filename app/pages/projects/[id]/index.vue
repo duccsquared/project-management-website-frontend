@@ -29,6 +29,7 @@
 
     <TaskModal
       :open="taskPopup"
+      :project="project"
       :task="selectedtask"
       :project-id="route.params.id"
       :next-position="nextPosition"
@@ -82,8 +83,8 @@ const nextPosition = computed(() =>
 const columns = [
   {key: "id", label: "ID"},
   {key: "name", label: "Name"},
-  {key: "status", label: "Status"},
-  {key: "priority", label: "Priority"},
+  {key: "status.name", label: "Status"},
+  {key: "priority.name", label: "Priority"},
   {key: "assignedTo", label: "Assigned To"},
   {key: "dueDate", label: "Due Date", format: (date) => formatDate(date,'DD-MM-YYYY')},
   {key: "actions", label: "Actions"}
@@ -95,9 +96,11 @@ onMounted(() => {
 
 const fetchData = useErrorWrapper(async () => {
   user.value = JSON.parse(sessionStorage.getItem("user"));
+  // get project
   const projectId = route.params.id;
-  project.value = (await useApi("GET", `/projects/${projectId}`)).data;
-  tasks.value = (await useApi("GET", `/tasks`, {projectId: projectId, include: "assignments.projectMember.user"}))?.data ?? [];
+  project.value = (await useApi("GET", `/projects/${projectId}`, { include: "owner,statuses,priorities,members,members.user"})).data;
+  // get tasks
+  tasks.value = (await useApi("GET", `/tasks`, {projectId: projectId, include: "status,priority,assignments.projectMember.user"}))?.data ?? [];
   tasks.value.forEach((task) => {
     task.assignedTo = task.assignments.length == 0 ? '-' : (task.assignments.length > 1 ? `${task.assignments.length} members` : task.assignments[0].projectMember.user.name);
   })

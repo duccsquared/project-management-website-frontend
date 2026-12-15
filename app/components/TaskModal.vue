@@ -7,8 +7,8 @@
     <div v-if="showForm" class="flex flex-col gap-4 p-4">
       <AppInput label="Name" v-model="editedTask.name" required />
       <AppTextarea label="Description" v-model="editedTask.description"/>
-      <AppInput label="Status" v-model="editedTask.status" placeholder="e.g. To Do"/>
-      <AppInput label="Priority" v-model="editedTask.priority" placeholder="e.g. Medium"/>
+      <AppSelect label="Status" v-model="editedTask.statusId" :options="project.statuses.map((status) => ({label: status.name, value: status.id}))"/>
+      <AppSelect label="Priority" v-model="editedTask.priorityId" :options="project.priorities.map((priority) => ({label: priority.name, value: priority.id}))"/>
       <AppInput label="Due Date" v-model="editedTask.dueDate" type="date"/>
     </div>
     <div v-else-if="task!=null" class="flex flex-col gap-4 p-4" >
@@ -26,11 +26,11 @@
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Status</p>
-         <p>{{ task.status }}</p>
+         <p>{{ status }}</p>
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Priority</p>
-         <p>{{ task.priority }}</p>
+         <p>{{ priority }}</p>
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Due Date</p>
@@ -63,10 +63,10 @@ const { showSuccess, showError } = useNotification();
 
 const props = defineProps({
   open: { type: Boolean, default: false },
+  // the project that the task belongs to
+  project: { type: Object, default: null },
   // The task being viewed/edited. (null = new mode)
   task: { type: Object, default: null },
-  // Required when creating a task
-  projectId: { type: [String, Number], default: null },
   // Position used for newly created tasks
   nextPosition: { type: Number, default: 0 },
 })
@@ -82,6 +82,9 @@ const isCreate = computed(() => !props.task?.id)
 const showForm = computed(() => editMode.value || isCreate.value)
 const modalTitle = computed(() => (isCreate.value ? 'New task' : props.task?.name ?? 'Task'))
 const canSave = computed(() => String(editedTask.value.name ?? '').trim().length > 0)
+
+const status = computed(() => props.project.statuses.find((status) => status.id == props.task.statusId)?.name)
+const priority = computed(() => props.project.priorities.find((priority) => priority.id == props.task.priorityId)?.name)
 
 const emptyTask = () => ({
   name: '',
@@ -126,7 +129,7 @@ const saveTask = useErrorWrapper(async () => {
 
   let response
   if (isCreate.value) {
-    payload.projectId = Number(props.projectId)
+    payload.projectId = Number(props.project.id)
     payload.position = props.nextPosition
     response = await useApi('POST', '/tasks', null, payload)
     showSuccess('Task created')
