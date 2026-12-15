@@ -296,7 +296,21 @@ function toggleAllOnPage() {
 const alignClass = (align) => ({ left: 'text-left', center: 'text-center', right: 'text-right' }[align ?? 'left'])
 
 function cellValue(column, row) {
-  const raw = column.value ? column.value(row) : row[column.key]
+  const raw = column.value ? column.value(row) : getNestedValue(row, column.key)
   return column.format ? column.format(raw, row) : raw
 }
+
+const getNestedValue = (obj, path) => {
+    return path.split('.').reduce((current, key) => current?.[key], obj)
+}
+const setNestedValue = (obj, path, value) => {
+    const keys = path.split('.')
+    const lastKey = keys.pop()
+    const target = keys.reduce((current, key) => {
+        if (!current[key]) current[key] = {}
+        return current[key]
+    }, obj)
+    target[lastKey] = value
+}
+
 </script>
