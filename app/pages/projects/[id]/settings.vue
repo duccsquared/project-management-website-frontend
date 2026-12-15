@@ -12,6 +12,8 @@
       </div>
     </AppCard>
 
+    <ProjectNav :project-id="route.params.id" />
+
     <AppCard v-if="isLoading" :level="1" class="mt-4 flex flex-col items-center">
       <p class="text-caption font-caption">Loading Data...</p>
     </AppCard>

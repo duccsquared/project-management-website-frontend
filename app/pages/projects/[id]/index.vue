@@ -9,10 +9,11 @@
       </div>
       <div class="flex flex-row gap-2">
         <AppButton icon="lucide:plus" @click="openCreateTaskPopup">New Task</AppButton>
-        <AppButton icon="lucide:settings" variant="ghost" :to="`/projects/${route.params.id}/settings`">Settings</AppButton>
         <AppButton icon="lucide:undo" to="/projects">Return</AppButton>
       </div>
     </AppCard>
+
+    <ProjectNav :project-id="route.params.id" />
 
     <AppCard v-if="isLoading" :level="1" class="mt-8 flex flex-col items-center">
       <p class="text-caption font-caption">Loading Data...</p>
