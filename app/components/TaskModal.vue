@@ -10,6 +10,20 @@
       <AppSelect label="Status" v-model="editedTask.statusId" :options="project.statuses.map((status) => ({label: status.name, value: status.id}))"/>
       <AppSelect label="Priority" v-model="editedTask.priorityId" :options="project.priorities.map((priority) => ({label: priority.name, value: priority.id}))"/>
       <AppInput label="Due Date" v-model="editedTask.dueDate" type="date"/>
+      <div>
+        <p class="mb-1.5 block text-secondary font-medium text-text-strong">Assigned Members</p>
+        <div class="mb-4 flex flex-col gap-2 pt-2">
+          <div v-if="editedTask.assignments.length > 0" v-for="member in editedTask.assignments" class="flex flex-row justify-between">
+            <p>{{ memberNameMap[member.projectMemberId] }}</p>
+            <AppButton icon="lucide:trash" variant="ghost" class="text-red-500" @click="() => editedTask.assignments.splice(editedTask.assignments.findIndex((x) => x == member),1)"></AppButton>
+          </div>
+          <p v-else class="text-secondary text-text-subtle">No project members assigned</p>
+        </div>
+        <div class="flex flex-row gap-2 items-end">
+          <AppSelect v-model="newMemberId" :options="project.members.map((member) => ({label: member.user.name, value: member.id}))"/>
+          <AppButton icon="lucide:plus" variant="primary" @click="editedTask.assignments.push({projectMemberId: newMemberId})"></AppButton>
+        </div>
+      </div>
     </div>
     <div v-else-if="task!=null" class="flex flex-col gap-4 p-4" >
       <div class="flex flex-row justify-between">
@@ -20,9 +34,14 @@
          <p class="font-bold">Updated Date</p>
          <p>{{ task.updatedAt }}</p>
       </div>
-      <div class="flex flex-row justify-between">
-         <p class="font-bold">Assigned To</p>
-         <p>{{ task.assignedTo }}</p>
+      <div>
+        <p class="mb-1.5 block font-bold">Assigned Members</p>
+        <div class="flex flex-col gap-2 pt-2">
+          <div v-if="editedTask.assignments.length > 0" v-for="member in editedTask.assignments">
+            <p>{{ memberNameMap[member.projectMemberId] }}</p>
+          </div>
+          <p v-else class="text-secondary text-text-subtle">No project members assigned</p>
+        </div>
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Status</p>
@@ -76,6 +95,8 @@ const saveLoading = ref(false);
 const editMode = ref(false);
 const editedTask = ref({});
 
+const newMemberId = ref(null);
+
 // no id = new task
 const isCreate = computed(() => !props.task?.id)
 // show form when editing or creating
@@ -86,12 +107,20 @@ const canSave = computed(() => String(editedTask.value.name ?? '').trim().length
 const status = computed(() => props.project.statuses.find((status) => status.id == props.task.statusId)?.name)
 const priority = computed(() => props.project.priorities.find((priority) => priority.id == props.task.priorityId)?.name)
 
+const memberNameMap = computed(() => {
+  const obj = {}
+  for(let projectMember of props.project.members) {
+    obj[projectMember.id] = projectMember.user.name
+  }
+  return obj
+})
 const emptyTask = () => ({
   name: '',
   description: '',
   status: 'To Do',
   priority: 'Medium',
   dueDate: '',
+  assignments: []
 })
 
 // reset the form state every time the modal is opened
@@ -100,7 +129,10 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     if (props.task?.id) {
-      editedTask.value = { ...props.task, dueDate: formatDate(props.task.dueDate) ?? '' }
+      editedTask.value = { 
+        ...props.task, 
+        dueDate: formatDate(props.task.dueDate) ?? '',
+      }
       editMode.value = false
     } else {
       editedTask.value = emptyTask()
@@ -112,7 +144,10 @@ watch(
 
 const editTask = () => {
   // clone so cancelling an edit doesn't mutate the row in the table
-  editedTask.value = { ...props.task, dueDate: formatDate(props.task?.dueDate) ?? '' }
+  editedTask.value = { 
+    ...props.task, 
+    dueDate: formatDate(props.task.dueDate) ?? '',
+  }
   editMode.value = true
 }
 
