@@ -35,6 +35,7 @@ const base = computed(() => `/projects/${props.projectId}`)
 const items = computed(() => [
   { id: 'overview', label: 'Overview', icon: 'lucide:layout-dashboard', to: base.value },
   { id: 'members', label: 'Project Members', icon: 'lucide:users', to: `${base.value}/members` },
+  { id: 'roles', label: 'Roles', icon: 'lucide:user-check', to: `${base.value}/roles` },
   { id: 'statuses', label: 'Statuses', icon: 'lucide:workflow', to: `${base.value}/statuses` },
   { id: 'priorities', label: 'Priorities', icon: 'lucide:book-exclamation-point', to: `${base.value}/priorities`},
   { id: 'settings', label: 'Settings', icon: 'lucide:settings', to: `${base.value}/settings` },

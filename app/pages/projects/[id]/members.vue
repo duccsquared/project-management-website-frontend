@@ -26,13 +26,13 @@
         empty-message="Add a project member for tasks to be assigned to."
       >
         <template #cell-actions="{ row }">
-          <!-- <AppButton
+          <AppButton
             icon="lucide:pen"
             variant="ghost"
             aria-label="Edit project member"
             class="text-primary"
             @click="openEditPopup(row)"
-          /> -->
+          />
           <AppButton
             icon="lucide:trash"
             variant="ghost"
@@ -54,7 +54,9 @@
       </template>
       <div class="space-y-4">
         <AppSelect label="User" v-model="form.userId" required :error="userError" :options="users.map((user) => ({label: user.name, value: user.id}))"/>
-      </div>
+        <AppSelect label="Role" v-model="form.roleId" required :options="roles.map((role) => ({label: role.name, value: role.id}))"/>
+
+        </div>
       <template #footer>
         <AppButton variant="ghost" @click="formPopup = false">Cancel</AppButton>
         <AppButton @click="saveProjectMember" :loading="saveLoading" :disabled="!canSave">
@@ -92,6 +94,7 @@ const loadingDelete = ref(false);
 
 const projectMembers = ref([]);
 const users = ref([]);
+const roles = ref([]);
 const formPopup = ref(false);
 const deletePopup = ref(false);
 
@@ -106,7 +109,7 @@ const userError = computed(() =>
 );
 
 const isDirty = computed(() =>
-  String(form.value.name ?? '').trim() !== String(selectedProjectMember.value?.name ?? '').trim()
+  form.value.userId !== selectedProjectMember.value?.userId || form.value.roleId !== selectedProjectMember.value?.roleId
 );
 
 const canSave = computed(() => !userError.value && (!isEditing.value || isDirty.value));
@@ -125,19 +128,19 @@ onMounted(() => {
 const fetchData = useErrorWrapper(async () => {
   projectMembers.value = (await useApi("GET", "/project-members", { projectId: route.params.id, include: 'user,role' }))?.data ?? [];
   users.value = (await useApi("GET", "/users"))?.data ?? [];
+  roles.value = (await useApi("GET", "/roles", { projectId: route.params.id }))?.data ?? [];
   form.value.userId = users.value[0]?.id 
-
 }, isLoading)
 
 const openCreatePopup = () => {
   selectedProjectMember.value = null;
-  form.value = { name: '' };
+  form.value = { userId: null, roleId: null };
   formPopup.value = true;
 }
 
 const openEditPopup = (projectMember) => {
   selectedProjectMember.value = projectMember;
-  form.value = { name: projectMember.name ?? '' };
+  form.value = { userId: projectMember.userId, roleId: projectMember.roleId };
   formPopup.value = true;
 }
 
@@ -151,14 +154,15 @@ const saveProjectMember = useErrorWrapper(async () => {
 
   const payload = {
     userId: form.value.userId,
+    roleId: form.value.roleId,
     projectId: Number(route.params.id),
   };
 
   if (isEditing.value) {
     const response = await useApi("PUT", `/project-members/${selectedProjectMember.value.id}`, null, payload);
-    const updated = response?.data ?? { ...selectedProjectMember.value, ...payload };
-    projectMembers.value = projectMembers.value.map((projectMember) => (projectMember.id == updated.id ? { ...projectMember, ...updated } : projectMember));
+    // const updated = response?.data ?? { ...selectedProjectMember.value, ...payload };
     showSuccess("Project Member updated!");
+    fetchData();
   } else {
     const response = await useApi("POST", "/project-members", null, payload);
     // const created = response?.data ?? payload;
