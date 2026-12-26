@@ -1,11 +1,22 @@
 import axios from 'axios'
-import { useRouter } from 'vue-router';
-const router = useRouter();
 
-const API_BASE = import.meta.env.BACKEND_URL ?? "http://localhost:8042";
+// Module top-level has no Nuxt context, so resolve runtimeConfig lazily and cache it.
+let API_BASE;
+
+const apiBase = () => {
+  if (API_BASE === undefined) {
+    try {
+      API_BASE = useRuntimeConfig().public.backendUrl || '';
+    } catch {
+      // Not in a Nuxt context yet; retry on the next call.
+      return '';
+    }
+  }
+  return API_BASE;
+};
 
 export const login = async (email,password) => {
-  const response = await axios.post(`${API_BASE}/auth/login`, {email:email,password:password});
+  const response = await axios.post(`${apiBase()}/auth/login`, {email:email,password:password});
   console.log("RESP", response)
   const authToken = response.data?.access_token;
   if(authToken != null) {
@@ -19,7 +30,7 @@ export const login = async (email,password) => {
 }
 
 export const register = async (name,email,password) => {
-  const response = await axios.post(`${API_BASE}/auth/register`, {name:name,email:email,password:password});
+  const response = await axios.post(`${apiBase()}/auth/register`, {name:name,email:email,password:password});
   const authToken = response.data?.access_token;
   if(authToken != null) {
     sessionStorage.setItem("authToken",authToken)
@@ -44,7 +55,7 @@ export const useApi = async (method, path, params = {}, data = {}, reattempt=fal
   try {
     const response = await axios({
       method,
-      url: `${API_BASE}${path}`,
+      url: `${apiBase()}${path}`,
       responseType: 'json',
       params,
       data,
