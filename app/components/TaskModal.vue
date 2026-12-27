@@ -55,6 +55,21 @@
          <p class="font-bold">Due Date</p>
          <p>{{ task.dueDate }}</p>
       </div>
+      <div>
+        <p class="mb-1.5 block font-bold">Comments</p>
+        <div class="mb-3 flex flex-col gap-2 pt-2">
+          <AppCard v-if="comments.length > 0" v-for="comment in comments" :key="comment.id" class="flex flex-col gap-1 p-3">
+            <div class="flex flex-row justify-between bord">
+              <p class="font-semibold">{{ comment.user.name }}</p>
+              <p class="font-light">{{ comment.createdAt }}</p>
+            </div>
+            <p class="text-secondary text-text-subtle">{{ comment.content }}</p>
+          </AppCard>
+          <p v-else class="text-secondary text-text-subtle">No comments made yet.</p>
+        </div>
+        <AppTextarea v-model="commentText" class="mb-3" placeholder="Write a comment..."/>
+        <AppButton @click="sendComment">Send Comment</AppButton>
+      </div>
     </div>
     <template #footer>
       <template v-if="showForm">
@@ -97,6 +112,9 @@ const editedTask = ref({});
 
 const newMemberId = ref(null);
 
+const comments = ref([]);
+const commentText = ref('');
+
 // no id = new task
 const isCreate = computed(() => !props.task?.id)
 // show form when editing or creating
@@ -126,13 +144,14 @@ const emptyTask = () => ({
 // reset the form state every time the modal is opened
 watch(
   () => props.open,
-  (isOpen) => {
+  async (isOpen) => {
     if (!isOpen) return
     if (props.task?.id) {
       editedTask.value = { 
         ...props.task, 
         dueDate: formatDate(props.task.dueDate) ?? '',
       }
+      comments.value = (await useApi("GET", "/comments", { taskId: props.task.id, include: 'user' }))?.data ?? [];
       editMode.value = false
     } else {
       editedTask.value = emptyTask()
@@ -175,6 +194,24 @@ const saveTask = useErrorWrapper(async () => {
 
   emit('save', response?.data ?? payload)
   closePopup()
+}, saveLoading)
+
+const sendComment = useErrorWrapper(async () => {
+  if (!commentText.value || commentText.value.trim() === '') {
+    showError('Comment cannot be empty')
+    return
+  }
+
+  const payload = {
+    taskId: props.task.id,
+    userId: JSON.parse(sessionStorage.getItem("user")).id,
+    content: commentText.value.trim(),
+  }
+
+  const response = await useApi('POST', '/comments', null, payload)
+  comments.value.push(response?.data ?? payload)
+  commentText.value = ''
+  showSuccess('Comment added')
 }, saveLoading)
 
 const cancelForm = () => {
