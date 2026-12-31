@@ -34,7 +34,11 @@
       </div>
 
       <!-- table -->
-      <AppTable :columns="columns" :rows="tasks">
+      <AppCard v-if="isTasksLoading" :level="1" class="mt-8 flex flex-col items-center">
+        <p class="text-caption font-caption">Loading Data...</p>
+      </AppCard>
+
+      <AppTable v-if="!isTasksLoading" :columns="columns" :rows="tasks">
         <template #cell-actions="{ row }">
           <AppButton icon="lucide:eye" variant="ghost" class="text-blue-500" @click="openTaskPopup(row)"/>
           <AppButton icon="lucide:trash" variant="ghost" class="text-red-500" @click="openDeleteTaskPopup(row)"/>
@@ -79,6 +83,7 @@ const { formatDate } = useFormatDate();
 const route = useRoute()
 
 const isLoading = ref(false);
+const isTasksLoading = ref(false);
 const loadingDelete = ref(false);
 
 const user = ref({});
@@ -149,7 +154,7 @@ const fetchProject = async () => {
 
 const fetchTasksWithWrapper = useErrorWrapper(async () => {
   await fetchTasks()
-}, isLoading)
+}, isTasksLoading)
 
 const fetchTasks = async () => {
   const projectId = route.params.id;
