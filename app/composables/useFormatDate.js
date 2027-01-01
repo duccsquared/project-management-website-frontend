@@ -22,5 +22,21 @@ export const useFormatDate = () => {
         return `${day}-${month}-${year}`;
     }
   }
-  return { formatDate }
+
+  const formatTime = (date, format='hh:mm:ss') => {
+    if (!date) return null;
+    const d = new Date(date);
+    const hours = d.getHours().toString().padStart(2, '0');
+    const minutes = d.getMinutes().toString().padStart(2, '0');
+    const seconds = d.getSeconds().toString().padStart(2, '0');
+    switch(format) {
+      case 'hh:mm':
+        return `${hours}:${minutes}`;
+      case 'hh:mm:ss':
+        return `${hours}:${minutes}:${seconds}`;
+      default:
+        return `${hours}:${minutes}:${seconds}`;
+    }
+  }
+  return { formatDate, formatTime }
 }

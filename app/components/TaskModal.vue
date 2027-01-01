@@ -28,11 +28,11 @@
     <div v-else-if="task!=null" class="flex flex-col gap-4 p-4" >
       <div class="flex flex-row justify-between">
          <p class="font-bold">Created Date</p>
-         <p>{{ task.createdAt }}</p>
+         <p>{{ formatFullDate(task.createdAt) }}</p>
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Updated Date</p>
-         <p>{{ task.updatedAt }}</p>
+         <p>{{ formatFullDate(task.updatedAt) }}</p>
       </div>
       <div>
         <p class="mb-1.5 block font-bold">Assigned Members</p>
@@ -53,7 +53,7 @@
       </div>
       <div class="flex flex-row justify-between">
          <p class="font-bold">Due Date</p>
-         <p>{{ task.dueDate }}</p>
+         <p>{{ formatFullDate(task.dueDate) }}</p>
       </div>
       <div>
         <p class="mb-1.5 block font-bold">Comments</p>
@@ -61,7 +61,7 @@
           <AppCard v-if="comments.length > 0" v-for="comment in comments" :key="comment.id" class="flex flex-col gap-1 p-3">
             <div class="flex flex-row justify-between bord">
               <p class="font-semibold">{{ comment.user.name }}</p>
-              <p class="font-light">{{ comment.createdAt }}</p>
+              <p class="font-light">{{ formatFullDate(comment.createdAt) }}</p>
             </div>
             <p class="text-secondary text-text-subtle">{{ comment.content }}</p>
           </AppCard>
@@ -92,7 +92,7 @@ import { useFormatDate } from '~/composables/useFormatDate';
 import { useErrorWrapper } from '~/composables/useErrorWrapper';
 import { useApi } from '~/composables/useApi';
 import { computed, ref, watch } from 'vue';
-const { formatDate } = useFormatDate();
+const { formatDate, formatTime } = useFormatDate();
 const { showSuccess, showError } = useNotification();
 
 const props = defineProps({
@@ -160,6 +160,10 @@ watch(
   },
   { immediate: true }
 )
+
+const formatFullDate = (date) => {
+  return `${formatDate(date, 'yyyy-mm-dd')} ${formatTime(date, 'hh:mm')}`
+}
 
 const editTask = () => {
   // clone so cancelling an edit doesn't mutate the row in the table
